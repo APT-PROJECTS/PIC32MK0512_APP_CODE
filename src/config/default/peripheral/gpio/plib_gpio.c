@@ -61,10 +61,10 @@ void GPIO_Initialize ( void )
 {
 
     /* PORTA Initialization */
-    LATA = 0x0U; /* Initial Latch Value */
-    TRISACLR = 0x1800U; /* Direction Control */
-    ANSELACLR = 0x1800U; /* Digital Mode Enable */
     /* PORTB Initialization */
+    LATB = 0x0U; /* Initial Latch Value */
+    TRISBCLR = 0x80U; /* Direction Control */
+    ANSELBCLR = 0x80U; /* Digital Mode Enable */
     /* PORTC Initialization */
     LATC = 0x0U; /* Initial Latch Value */
     TRISCCLR = 0x1000U; /* Direction Control */

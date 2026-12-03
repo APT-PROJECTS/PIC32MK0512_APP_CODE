@@ -62,13 +62,11 @@
 
 #define METADATA_LENGTH                 (MCU_ID_LENGTH + FIRMWARE_ID_LENGTH)
 
-
 //--------------------------------------------------
 // METADATA FIELD OFFSET
 //--------------------------------------------------
 #define MCU_ID_OFFSET                   0U
 #define FIRMWARE_ID_OFFSET              (MCU_ID_LENGTH)
-
 
 //--------------------------------------------------
 // FIRMWARE ID FIELD OFFSET
@@ -98,28 +96,25 @@
 #define BOOT_VERSION_R_OFFSET           (BOOT_VERSION_M_OFFSET + BOOT_VERSION_M)
 #define STAY_IN_BOOT_FLAG_OFFSET        (BOOT_VERSION_R_OFFSET + BOOT_VERSION_R)
 
-    
 //--------------------------------------------------
 // EEPROM FIELD OFFSET
 //-------------------------------------------------- 
 #define EEPROM_METADATA_OFFSET          0UL
 #define EEPROM_METADATA_SIZE            (EEPROM_DATA_SIZE / 2UL)
 
-
 //--------------------------------------------------
 // EXTERN VARIABLES
 //--------------------------------------------------
 extern uint32_t devsn[4];
 extern uint32_t devid;
-    
+
 extern char appSize[APP_SIZE + 1U];
 extern char stayInBootFlag[STAY_IN_BOOT_FLAG + 1U];
 
 extern char mcuId[MCU_ID_LENGTH + 1U];
 
-extern char metadata[METADATA_LENGTH + 1U];  
+extern char metadata[METADATA_LENGTH + 1U];
 
-    
 //--------------------------------------------------
 // API
 //--------------------------------------------------
@@ -130,6 +125,5 @@ void Get_Software_ID(void);
 void Get_Firmware_ID(void);
 void Build_Metadata(void);
 void Metadata_Init(void);
-
 
 #endif

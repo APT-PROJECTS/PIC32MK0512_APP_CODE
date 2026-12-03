@@ -4,9 +4,9 @@
 #include "definitions.h"
 
 #define CAN_FRAME_DATA_SIZE     4U
-    
-void CANbus_init(void); 
-void CANbus_write(uint32_t Sadr, uint8_t * Sdata, uint8_t Sdata_L);
-void CANbus_read(void);
+
+void CANbus_Init(void);
+void CANbus_Write(uint32_t addr, uint8_t * data, uint8_t len);
+void CANbus_Read(void);
 
 #endif

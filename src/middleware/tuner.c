@@ -6,13 +6,13 @@
 #define COPY_FLOAT_TO_TX(offset, value)                                        \
   do {                                                                         \
     float temp = (value);                                                      \
-    __builtin_memcpy((uint8_t *)(send_tuning_data + offset), &temp, 4);        \
+    __builtin_memcpy((uint8_t *)(sendTuningData + offset), &temp, 4);          \
   } while (0)
 
 #define COPY_RX_TO_FLOAT(value, offset)                                        \
   do {                                                                         \
     float temp;                                                                \
-    __builtin_memcpy(&temp, (uint8_t *)(read_tuning_data + offset), 4);        \
+    __builtin_memcpy(&temp, (uint8_t *)(readTuningData + offset), 4);          \
     (value) = temp;                                                            \
   } while (0)
 
@@ -20,7 +20,7 @@
   do {                                                                         \
     float temp = (value);                                                      \
     __builtin_memcpy(&data[4], &temp, sizeof(temp));                           \
-    CANbus_write(TUNER_CAN_ID_MCU, data, sizeof(data));                        \
+    CANbus_Write(TUNER_CAN_ID_MCU, data, sizeof(data));                        \
   } while (0)
 
 #define TUNER_CAN_CMD_3_SET_OPERATION(operation) \
@@ -35,27 +35,25 @@
 #define TUNER_CAN_CMD_3_GET_STATUS(value) \
         ((uint8_t)(((value) >> 3U) & 0x03U))
 
-static unsigned char devsn_string[sizeof(devsn) + sizeof(devid) + 2U];
-static uint8_t metadata_string[METADATA_LENGTH + 2U];
+static unsigned char devsnString[sizeof (devsn) + sizeof (devid) + 2U];
+static uint8_t metadataString[METADATA_LENGTH + 2U];
 
-static uint16_t received_rows_mask = 0;
-static bool all_rows_received = false;
+static uint16_t receivedRowsMask = 0;
+static bool allRowsReceived = false;
 
-static uint8_t read_tuning_data[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-static uint8_t send_tuning_data[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+static uint8_t readTuningData[20] = {0U};
+static uint8_t sendTuningData[20] = {0U};
 
 float tunerReadMatrix[ROWS][COLS];
 float tunerWriteMatrix[ROWS][COLS];
 
-static int mcuID = 0;
+static int escId = 0;
 
 static uint8_t canRxBuffer[8] = {0U};
 
 void Tuner_Init(void) {
-    received_rows_mask = 0;
-    all_rows_received = false;
+    receivedRowsMask = 0;
+    allRowsReceived = false;
 
     __builtin_memset(tunerReadMatrix, 0, sizeof (tunerReadMatrix));
     __builtin_memset(tunerWriteMatrix, 0, sizeof (tunerWriteMatrix));
@@ -66,12 +64,12 @@ void Tuner_Init(void) {
     __builtin_memcpy(tunerReadMatrix,
             &eepromBuffer[EEPROM_TUNER_OFFSET], sizeof (tunerReadMatrix));
 
-    mcuID = R_FF01_01;
+    escId = R_FF01_01;
 
     //--------------------------------------------------
     // Check ESC ID
     //--------------------------------------------------
-    if (mcuID <= 0) {
+    if (escId <= 0) {
         Get_Config();
     } else {
         Update_Config();
@@ -80,7 +78,8 @@ void Tuner_Init(void) {
     //--------------------------------------------------
     // Copy read matrix to write matrix     
     //--------------------------------------------------
-    __builtin_memcpy(tunerWriteMatrix, tunerReadMatrix, sizeof (tunerWriteMatrix));
+    __builtin_memcpy(tunerWriteMatrix, tunerReadMatrix,
+            sizeof (tunerWriteMatrix));
 }
 
 void Get_Config(void) {
@@ -270,33 +269,32 @@ void Update_Config(void) {
 /*=====================================================================
  * ======================UART BASED TUNING==============================
  ======================================================================*/
-
 void UART_Tuner_Send_PIC_ID(void) {
-    devsn_string[0] = 0x20;
+    devsnString[0] = 0x20;
 
     for (uint8_t i = 0; i < 4; i++) {
-        devsn_string[(i * 4) + 1] = (devsn[i] >> 24) & 0xFF;
-        devsn_string[(i * 4) + 2] = (devsn[i] >> 16) & 0xFF;
-        devsn_string[(i * 4) + 3] = (devsn[i] >> 8) & 0xFF;
-        devsn_string[(i * 4) + 4] = devsn[i] & 0xFF;
+        devsnString[(i * 4) + 1] = (devsn[i] >> 24) & 0xFF;
+        devsnString[(i * 4) + 2] = (devsn[i] >> 16) & 0xFF;
+        devsnString[(i * 4) + 3] = (devsn[i] >> 8) & 0xFF;
+        devsnString[(i * 4) + 4] = devsn[i] & 0xFF;
     }
 
-    devsn_string[17] = (devid >> 24) & 0xFF;
-    devsn_string[18] = (devid >> 16) & 0xFF;
-    devsn_string[19] = (devid >> 8) & 0xFF;
-    devsn_string[20] = devid & 0xFF;
-    devsn_string[21] = 0x2F;
+    devsnString[17] = (devid >> 24) & 0xFF;
+    devsnString[18] = (devid >> 16) & 0xFF;
+    devsnString[19] = (devid >> 8) & 0xFF;
+    devsnString[20] = devid & 0xFF;
+    devsnString[21] = 0x2F;
 
-    send_data_uart(devsn_string, sizeof (devsn_string));
+    Send_Data_UART(devsnString, sizeof (devsnString));
 }
 
 /* UART response: 0x30 + metadata bytes + 0x3F. */
 void UART_Tuner_Send_Metadata(void) {
-    metadata_string[0] = 0x30U;
-    __builtin_memcpy(&metadata_string[1], metadata, METADATA_LENGTH);
-    metadata_string[METADATA_LENGTH + 1U] = 0x3FU;
+    metadataString[0] = 0x30U;
+    __builtin_memcpy(&metadataString[1], metadata, METADATA_LENGTH);
+    metadataString[METADATA_LENGTH + 1U] = 0x3FU;
 
-    send_data_uart(metadata_string, sizeof (metadata_string));
+    Send_Data_UART(metadataString, sizeof (metadataString));
 }
 
 void UART_Tuner_Send_Zero_Angle(float theta, float theta0, float theta1,
@@ -307,11 +305,11 @@ void UART_Tuner_Send_Zero_Angle(float theta, float theta0, float theta1,
 }
 
 void UART_Tuner_Read(uint8_t adr_HB) {
-    send_tuning_data[0] = 0xFF;
-    send_tuning_data[1] = adr_HB;
+    sendTuningData[0] = 0xFF;
+    sendTuningData[1] = adr_HB;
 
-    send_tuning_data[18] = 0xFF;
-    send_tuning_data[19] = adr_HB;
+    sendTuningData[18] = 0xFF;
+    sendTuningData[19] = adr_HB;
 
     switch (adr_HB) {
         case 0x01:
@@ -420,18 +418,18 @@ void UART_Tuner_Read(uint8_t adr_HB) {
             break;
 
         default:
-            send_tuning_data[18] = 0xF1;
+            sendTuningData[18] = 0xF1;
             break;
     }
 
-    send_data_uart(send_tuning_data, 20);
+    Send_Data_UART(sendTuningData, 20);
 }
 
 void UART_Tuner_Write(void) {
     //--------------------------------------------------
     // Store 4 float values into write matrix
     //--------------------------------------------------
-    switch (read_tuning_data[1]) {
+    switch (readTuningData[1]) {
         case 0x01:
             COPY_RX_TO_FLOAT(W_FF01_01, 2);
             COPY_RX_TO_FLOAT(W_FF01_02, 6);
@@ -523,7 +521,8 @@ void UART_Tuner_Write(void) {
     //--------------------------------------------------
     // Prepare EEPROM write buffer with the complete matrix.
     //--------------------------------------------------
-    __builtin_memset(&eepromBuffer[EEPROM_TUNER_OFFSET], 0xFF, EEPROM_TUNER_SIZE);
+    __builtin_memset(&eepromBuffer[EEPROM_TUNER_OFFSET], 0xFF,
+            EEPROM_TUNER_SIZE);
 
     __builtin_memcpy(&eepromBuffer[EEPROM_TUNER_OFFSET], tunerWriteMatrix,
             sizeof (tunerWriteMatrix));
@@ -531,7 +530,8 @@ void UART_Tuner_Write(void) {
     //--------------------------------------------------
     // Write complete matrix to EEPROM so this row survives reset.
     //--------------------------------------------------
-    if (Flash_EEPROM_Write_Page(eepromBuffer, EEPROM_DATA_SIZE) == FLASH_EEPROM_OK) {
+    if (Flash_EEPROM_Write_Page(eepromBuffer, EEPROM_DATA_SIZE) ==
+            FLASH_EEPROM_OK) {
         GREEN_LED_Set();
 
         //--------------------------------------------------
@@ -539,12 +539,12 @@ void UART_Tuner_Write(void) {
         //--------------------------------------------------
         // memcpy(tunerReadMatrix, tunerWriteMatrix, sizeof (tunerReadMatrix));
 
-        all_rows_received = true;
+        allRowsReceived = true;
 
         //--------------------------------------------------
         // ACK only after the row has been committed.
         //--------------------------------------------------
-        send_data_uart(&read_tuning_data[0], 20);
+        Send_Data_UART(&readTuningData[0], 20);
     } else {
         //        GREEN_LED_Set();
     }
@@ -554,16 +554,16 @@ void UART_Tuner_Command(uint8_t *command_adr) {
     //--------------------------------------------------
     // Copy full command
     //--------------------------------------------------
-    __builtin_memcpy(read_tuning_data, command_adr, 20);
+    __builtin_memcpy(readTuningData, command_adr, 20);
 
     //--------------------------------------------------
     // WRITE COMMAND
     //--------------------------------------------------
-    if (read_tuning_data[18] == 0xFF) {
+    if (readTuningData[18] == 0xFF) {
         //--------------------------------------------------
         // Validate packet
         //--------------------------------------------------
-        if (read_tuning_data[1] == read_tuning_data[19]) {
+        if (readTuningData[1] == readTuningData[19]) {
             //--------------------------------------------------
             // Store row
             //--------------------------------------------------
@@ -573,11 +573,11 @@ void UART_Tuner_Command(uint8_t *command_adr) {
         // READ COMMAND
         //--------------------------------------------------
     else {
-        UART_Tuner_Read(read_tuning_data[1]);
+        UART_Tuner_Read(readTuningData[1]);
     }
 }
 
-void UART_Tuner_Software_Reset(void){
+void UART_Tuner_Software_Reset(void) {
     /* Perform system unlock sequence */
     SYSKEY = 0x00000000U;
     SYSKEY = 0xAA996655U;
@@ -590,7 +590,6 @@ void UART_Tuner_Software_Reset(void){
 /*=====================================================================
  * ======================CAN BASED TUNING==============================
  ======================================================================*/
-
 void CAN_Tuner_Send_PIC_ID(void) {
     uint8_t txBuf[8] = {0U};
     uint8_t operation;
@@ -654,7 +653,7 @@ void CAN_Tuner_Send_PIC_ID(void) {
             txBuf[6] = (uint8_t) (picid >> 8);
             txBuf[7] = (uint8_t) (picid);
 
-            CANbus_write(TUNER_CAN_ID_MCU, txBuf, sizeof (txBuf));
+            CANbus_Write(TUNER_CAN_ID_MCU, txBuf, sizeof (txBuf));
             break;
 
         default:
@@ -684,7 +683,8 @@ void CAN_Tuner_Send_Metadata(void) {
 
             /* Validate chunk number */
             if ((chunkNumber < 1U) ||
-                    (chunkNumber > ((METADATA_LENGTH + CAN_FRAME_DATA_SIZE - 1U) / 
+                    (chunkNumber >
+                    ((METADATA_LENGTH + CAN_FRAME_DATA_SIZE - 1U) /
                     CAN_FRAME_DATA_SIZE))) {
                 return;
             }
@@ -703,8 +703,8 @@ void CAN_Tuner_Send_Metadata(void) {
                     TUNER_CAN_CMD_3_STATUS_SUCCESS;
 
             /* Calculate requested metadata offset */
-            metadataOffset = ((uint16_t) (chunkNumber - 1U) * 
-                                CAN_FRAME_DATA_SIZE);
+            metadataOffset = ((uint16_t) (chunkNumber - 1U) *
+                    CAN_FRAME_DATA_SIZE);
 
             /* Prepare CAN response */
             txBuf[0] = TUNER_CAN_CMD_0_METADATA;
@@ -712,7 +712,7 @@ void CAN_Tuner_Send_Metadata(void) {
             txBuf[2] = 0x00U;
             txBuf[3] = TUNER_CAN_CMD_3_SET_OPERATION(operation);
             txBuf[3] = TUNER_CAN_CMD_3_SET_STATUS(status);
-            
+
             /* Copy 4 bytes of metadata */
             if (!metadataEmpty) {
                 __builtin_memcpy(&txBuf[4],
@@ -721,7 +721,7 @@ void CAN_Tuner_Send_Metadata(void) {
             }
 
             /* Transmit CAN response */
-            CANbus_write(TUNER_CAN_ID_MCU,
+            CANbus_Write(TUNER_CAN_ID_MCU,
                     txBuf,
                     sizeof (txBuf));
 
@@ -753,7 +753,6 @@ void CAN_Tuner_Read_Write(void) {
 
     switch (operation) {
         case TUNER_CAN_CMD_3_OPERATION_READ:
-            
             data[3] = TUNER_CAN_CMD_3_SET_OPERATION(operation);
             data[3] = TUNER_CAN_CMD_3_SET_STATUS
                     (TUNER_CAN_CMD_3_STATUS_SUCCESS);
@@ -975,7 +974,6 @@ void CAN_Tuner_Read_Write(void) {
             break;
 
         case TUNER_CAN_CMD_3_OPERATION_WRITE:
-            
             __builtin_memcpy(&temp, &canRxBuffer[4], sizeof (temp));
 
             data[3] = TUNER_CAN_CMD_3_SET_OPERATION(operation);
@@ -1157,24 +1155,22 @@ void CAN_Tuner_Read_Write(void) {
                     return;
             }
 
-            CANbus_write(TUNER_CAN_ID_MCU, data, 8);
+            CANbus_Write(TUNER_CAN_ID_MCU, data, 8);
             break;
 
         case TUNER_CAN_CMD_3_OPERATION_WRITE_FLASH:
-            
-            __builtin_memset(&eepromBuffer[EEPROM_TUNER_OFFSET], 
+            __builtin_memset(&eepromBuffer[EEPROM_TUNER_OFFSET],
                     0xFF, EEPROM_TUNER_SIZE);
-            
-            __builtin_memcpy(&eepromBuffer[EEPROM_TUNER_OFFSET], 
+
+            __builtin_memcpy(&eepromBuffer[EEPROM_TUNER_OFFSET],
                     tunerWriteMatrix, sizeof (tunerWriteMatrix));
-            
+
             if (Flash_EEPROM_Write_Page(eepromBuffer,
-                    EEPROM_DATA_SIZE) == FLASH_EEPROM_OK){
+                    EEPROM_DATA_SIZE) == FLASH_EEPROM_OK) {
                 data[3] = TUNER_CAN_CMD_3_SET_OPERATION(operation);
                 data[3] = TUNER_CAN_CMD_3_SET_STATUS
                         (TUNER_CAN_CMD_3_STATUS_SUCCESS);
-            }
-            else{
+            } else {
                 data[3] = TUNER_CAN_CMD_3_SET_OPERATION(operation);
                 data[3] = TUNER_CAN_CMD_3_SET_STATUS
                         (TUNER_CAN_CMD_3_STATUS_FAIL);
@@ -1186,7 +1182,7 @@ void CAN_Tuner_Read_Write(void) {
     }
 }
 
-void CAN_Send_Status(void) {
+void CAN_Tuner_Send_Status(void) {
     static int ctr = 0;
     static uint8_t txBuf[8] = {0U};
 
@@ -1195,7 +1191,7 @@ void CAN_Send_Status(void) {
 
     if (ctr >= 5000) {
         ctr = 0;
-        CANbus_write(TUNER_CAN_ID_MCU, txBuf, 8);
+        CANbus_Write(TUNER_CAN_ID_MCU, txBuf, 8);
     }
 }
 
@@ -1211,30 +1207,30 @@ void CAN_Tuner_Send_Zero_Angle(float theta, float theta0, float theta1,
     txBuf[1] = 0x03;
     txBuf[3] = TUNER_CAN_CMD_3_SET_OPERATION
             (TUNER_CAN_CMD_3_OPERATION_ZERO_ANGLE);
-    txBuf[3] = TUNER_CAN_CMD_3_SET_STATUS(TUNER_CAN_CMD_3_STATUS_SUCCESS);            
+    txBuf[3] = TUNER_CAN_CMD_3_SET_STATUS(TUNER_CAN_CMD_3_STATUS_SUCCESS);
 
     txBuf[2] = 0x01;
     temp = R_FF03_01;
     __builtin_memcpy(&txBuf[4], &temp, sizeof (temp));
-    CANbus_write(TUNER_CAN_ID_MCU, txBuf, sizeof (txBuf));
+    CANbus_Write(TUNER_CAN_ID_MCU, txBuf, sizeof (txBuf));
 
     txBuf[2] = 0x02;
     temp = R_FF03_02;
     __builtin_memcpy(&txBuf[4], &temp, sizeof (temp));
-    CANbus_write(TUNER_CAN_ID_MCU, txBuf, sizeof (txBuf));
+    CANbus_Write(TUNER_CAN_ID_MCU, txBuf, sizeof (txBuf));
 
     txBuf[2] = 0x03;
     temp = R_FF03_03;
     __builtin_memcpy(&txBuf[4], &temp, sizeof (temp));
-    CANbus_write(TUNER_CAN_ID_MCU, txBuf, sizeof (txBuf));
+    CANbus_Write(TUNER_CAN_ID_MCU, txBuf, sizeof (txBuf));
 
     txBuf[2] = 0x04;
     temp = R_FF03_04;
     __builtin_memcpy(&txBuf[4], &temp, sizeof (temp));
-    CANbus_write(TUNER_CAN_ID_MCU, txBuf, sizeof (txBuf));
+    CANbus_Write(TUNER_CAN_ID_MCU, txBuf, sizeof (txBuf));
 }
 
-void CAN_Tuner_Software_Reset(void){
+void CAN_Tuner_Software_Reset(void) {
     /* Perform system unlock sequence */
     SYSKEY = 0x00000000U;
     SYSKEY = 0xAA996655U;
@@ -1244,13 +1240,13 @@ void CAN_Tuner_Software_Reset(void){
     (void) RSWRST;
 }
 
-void CAN_Tuner_Handler(uint32_t id, uint8_t *rxBuffer) {
-    __builtin_memcpy(canRxBuffer, rxBuffer, sizeof (canRxBuffer));
+void CAN_Tuner_Handler(uint32_t id, uint8_t *rxBuf) {
+    __builtin_memcpy(canRxBuffer, rxBuf, sizeof (canRxBuffer));
 
     switch (id) {
         case TUNER_CAN_ID_SOFTWARE:
         {
-            switch (rxBuffer[0]) {
+            switch (rxBuf[0]) {
                 case TUNER_CAN_CMD_0_PIC_ID:
                 {
                     CAN_Tuner_Send_PIC_ID();
@@ -1268,7 +1264,7 @@ void CAN_Tuner_Handler(uint32_t id, uint8_t *rxBuffer) {
                     CAN_Tuner_Read_Write();
                     break;
                 }
-                
+
                 case TUNER_CAN_CMD_0_SOFTWARE_RESET:
                 {
                     CAN_Tuner_Software_Reset();

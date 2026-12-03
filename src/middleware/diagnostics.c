@@ -2,71 +2,72 @@
 #include "driver.h"
 #include "middleware.h"
 
-static uint8_t diag_data[26] = {0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x8F};
+static uint8_t diagData[26] = {0x80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x8F};
 
-static uint8_t c1data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-static uint8_t c2data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-static uint8_t c3data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-static uint8_t c4data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-static uint8_t c5data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-static uint8_t c6data[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+static uint8_t c1Data[8] = {0U};
+static uint8_t c2Data[8] = {0U};
+static uint8_t c3Data[8] = {0U};
+static uint8_t c4Data[8] = {0U};
+static uint8_t c5Data[8] = {0U};
+static uint8_t c6Data[8] = {0U};
 
-void fill_diag_data(int data_state, float fd_Vdc, float fd_Idc, float fd_rpm, float fd_Id, float fd_Tesc, float fd_Tmot) // Add Tcnt later
-{
+void Fill_Diag_Data(int dataState, float fdVdc, float fdIdc,
+        float fdRpm, float fdId, float fdTesc, float fdTmot) {
+    float tempF;
 
-    float tempf;
+    tempF = fdVdc;
+    __builtin_memcpy((uint8_t *) (diagData + 1), &tempF, 4);
 
+    tempF = fdIdc;
+    __builtin_memcpy((uint8_t *) (diagData + 5), &tempF, 4);
 
-    tempf = fd_Vdc;
-    __builtin_memcpy((uint8_t *) (diag_data + 1), &tempf, 4);
+    tempF = fdRpm;
+    __builtin_memcpy((uint8_t *) (diagData + 9), &tempF, 4);
 
-    tempf = fd_Idc;
-    __builtin_memcpy((uint8_t *) (diag_data + 5), &tempf, 4);
+    tempF = fdId;
+    __builtin_memcpy((uint8_t *) (diagData + 13), &tempF, 4);
 
-    tempf = fd_rpm;
-    __builtin_memcpy((uint8_t *) (diag_data + 9), &tempf, 4);
+    tempF = fdTesc;
+    __builtin_memcpy((uint8_t *) (diagData + 17), &tempF, 4);
 
-    tempf = fd_Id;
-    __builtin_memcpy((uint8_t *) (diag_data + 13), &tempf, 4);
-
-    tempf = fd_Tesc;
-    __builtin_memcpy((uint8_t *) (diag_data + 17), &tempf, 4);
-
-    tempf = fd_Tmot;
-    __builtin_memcpy((uint8_t *) (diag_data + 21), &tempf, 4);
+    tempF = fdTmot;
+    __builtin_memcpy((uint8_t *) (diagData + 21), &tempF, 4);
 }
 
-void send_diag_data(void) {
-    send_data_uart(diag_data, 26);
+void Send_Diag_Data(void) {
+    Send_Data_UART(diagData, 26);
 }
 
-void fill_TU_data1(float V0, float V1, float V2, float V3, float V4, float V5) {
-    __builtin_memcpy((uint32_t *) (c1data + 0), (uint32_t *) & V0, 4);
-    __builtin_memcpy((uint32_t *) (c1data + 4), (uint32_t *) & V1, 4);
+void Fill_TU_Data1(float V0, float V1, float V2,
+        float V3, float V4, float V5) {
+    __builtin_memcpy((uint32_t *) (c1Data + 0), (uint32_t *) & V0, 4);
+    __builtin_memcpy((uint32_t *) (c1Data + 4), (uint32_t *) & V1, 4);
 
-    __builtin_memcpy((uint32_t *) (c2data + 0), (uint32_t *) & V2, 4);
-    __builtin_memcpy((uint32_t *) (c2data + 4), (uint32_t *) & V3, 4);
+    __builtin_memcpy((uint32_t *) (c2Data + 0), (uint32_t *) & V2, 4);
+    __builtin_memcpy((uint32_t *) (c2Data + 4), (uint32_t *) & V3, 4);
 
-    __builtin_memcpy((uint32_t *) (c3data + 0), (uint32_t *) & V4, 4);
-    __builtin_memcpy((uint32_t *) (c3data + 4), (uint32_t *) & V5, 4);
+    __builtin_memcpy((uint32_t *) (c3Data + 0), (uint32_t *) & V4, 4);
+    __builtin_memcpy((uint32_t *) (c3Data + 4), (uint32_t *) & V5, 4);
 }
 
-void fill_TU_data2(float V6, float V7, float V8, float V9, float V10, float V11) {
-    __builtin_memcpy((uint32_t *) (c4data + 0), (uint32_t *) & V6, 4);
-    __builtin_memcpy((uint32_t *) (c4data + 4), (uint32_t *) & V7, 4);
+void Fill_TU_Data2(float V6, float V7, float V8,
+        float V9, float V10, float V11) {
+    __builtin_memcpy((uint32_t *) (c4Data + 0), (uint32_t *) & V6, 4);
+    __builtin_memcpy((uint32_t *) (c4Data + 4), (uint32_t *) & V7, 4);
 
-    __builtin_memcpy((uint32_t *) (c5data + 0), (uint32_t *) & V8, 4);
-    __builtin_memcpy((uint32_t *) (c5data + 4), (uint32_t *) & V9, 4);
+    __builtin_memcpy((uint32_t *) (c5Data + 0), (uint32_t *) & V8, 4);
+    __builtin_memcpy((uint32_t *) (c5Data + 4), (uint32_t *) & V9, 4);
 
-    __builtin_memcpy((uint32_t *) (c6data + 0), (uint32_t *) & V10, 4);
-    __builtin_memcpy((uint32_t *) (c6data + 4), (uint32_t *) & V11, 4);
+    __builtin_memcpy((uint32_t *) (c6Data + 0), (uint32_t *) & V10, 4);
+    __builtin_memcpy((uint32_t *) (c6Data + 4), (uint32_t *) & V11, 4);
 }
 
-void C0_send_TU_data_CAN(void) {
-    CANbus_write(0xC1, c1data, 8);
-    CANbus_write(0xC2, c2data, 8);
-    CANbus_write(0xC3, c3data, 8);
-    CANbus_write(0xC4, c4data, 8);
-    CANbus_write(0xC5, c5data, 8);
-    CANbus_write(0xC6, c6data, 8);
+void C0_Send_TU_Data_CAN(void) {
+    CANbus_Write(0xC1, c1Data, 8);
+    CANbus_Write(0xC2, c2Data, 8);
+    CANbus_Write(0xC3, c3Data, 8);
+    CANbus_Write(0xC4, c4Data, 8);
+    CANbus_Write(0xC5, c5Data, 8);
+    CANbus_Write(0xC6, c6Data, 8);
 }

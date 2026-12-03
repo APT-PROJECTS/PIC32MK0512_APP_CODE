@@ -1,10 +1,7 @@
-#ifndef _MCU_CONFIG_H    /* Guard against multiple inclusion */
+#ifndef _MCU_CONFIG_H
 #define _MCU_CONFIG_H
 
-/* Provide C++ Compatibility */
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include "definitions.h"
 
 //--------------------------------------------------
 // DEFAULT CONFIGURATIONS
@@ -31,7 +28,7 @@ extern float CONFIG_ROTATION_DIRECTION;
 extern float CONFIG_CAN_BAUD;
 extern float CONFIG_RPM_TO_KMPH;
 extern float CONFIG_RPM_FAULT;
-    
+
 /*================ ROW 5 =================*/
 extern float CONFIG_MOTOR_DERATE;
 extern float CONFIG_MOTOR_TFAULT;
@@ -82,29 +79,20 @@ extern float CONFIG_NA1;
 
 /*================ ROW 13 =================*/
 extern float CONFIG_IPH_MAX;
-extern float CONFIG_FMOTOR_MAX; 
-extern float CONFIG_MOTOR_TMAX; 
+extern float CONFIG_FMOTOR_MAX;
+extern float CONFIG_MOTOR_TMAX;
 extern float CONFIG_MCU_TMAX;
 
 /*================ ROW 14 =================*/
 extern float CONFIG_VMAX;
-extern float CONFIG_VMIN; 
-extern float CONFIG_IDC_MAX; 
+extern float CONFIG_VMIN;
+extern float CONFIG_IDC_MAX;
 extern float CONFIG_NA2;
 
 /*================ ROW 15 =================*/
-extern float CONFIG_RPM_KP_MIN; 
-extern float CONFIG_RPM_KP_MAX; 
-extern float CONFIG_RPM_KI_MIN; 
-extern float CONFIG_RPM_KI_MAX; 
+extern float CONFIG_RPM_KP_MIN;
+extern float CONFIG_RPM_KP_MAX;
+extern float CONFIG_RPM_KI_MIN;
+extern float CONFIG_RPM_KI_MAX;
 
-/* Provide C++ Compatibility */
-#ifdef __cplusplus
-}
 #endif
-
-#endif /* _EXAMPLE_FILE_NAME_H */
-
-/* *****************************************************************************
- End of File
- */

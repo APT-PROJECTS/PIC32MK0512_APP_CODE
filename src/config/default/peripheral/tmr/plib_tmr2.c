@@ -119,7 +119,7 @@ void __attribute__((used)) TIMER_2_InterruptHandler (void)
 {
     uint32_t status = IFS0bits.T2IF;
     IFS0CLR = _IFS0_T2IF_MASK;
-    STATE_ENGINE_Tasks();
+    State_Engine_Tasks();
 
     if((tmr2Obj.callback_fn != NULL))
     {

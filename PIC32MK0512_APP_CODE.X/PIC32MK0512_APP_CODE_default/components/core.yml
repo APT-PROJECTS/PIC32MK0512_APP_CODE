@@ -28,86 +28,6 @@ data:
       type: ElementPositions
     type: ComponentGraph
   symbols:
-    BSP_PIN_11_DIR:
-      attributes:
-        id: BSP_PIN_11_DIR
-      children:
-      - children:
-        - attributes:
-            value: Out
-          type: User
-        type: Values
-      type: String
-    BSP_PIN_11_FUNCTION_NAME:
-      attributes:
-        id: BSP_PIN_11_FUNCTION_NAME
-      children:
-      - children:
-        - attributes:
-            value: BLUE_LED
-          type: User
-        type: Values
-      type: String
-    BSP_PIN_11_FUNCTION_TYPE:
-      attributes:
-        id: BSP_PIN_11_FUNCTION_TYPE
-      children:
-      - children:
-        - attributes:
-            value: GPIO
-          type: User
-        type: Values
-      type: String
-    BSP_PIN_11_MODE:
-      attributes:
-        id: BSP_PIN_11_MODE
-      children:
-      - children:
-        - attributes:
-            value: DIGITAL
-          type: User
-        type: Values
-      type: String
-    BSP_PIN_12_DIR:
-      attributes:
-        id: BSP_PIN_12_DIR
-      children:
-      - children:
-        - attributes:
-            value: Out
-          type: User
-        type: Values
-      type: String
-    BSP_PIN_12_FUNCTION_NAME:
-      attributes:
-        id: BSP_PIN_12_FUNCTION_NAME
-      children:
-      - children:
-        - attributes:
-            value: GREEN_LED
-          type: User
-        type: Values
-      type: String
-    BSP_PIN_12_FUNCTION_TYPE:
-      attributes:
-        id: BSP_PIN_12_FUNCTION_TYPE
-      children:
-      - children:
-        - attributes:
-            value: GPIO
-          type: User
-        type: Values
-      type: String
-    BSP_PIN_12_MODE:
-      attributes:
-        id: BSP_PIN_12_MODE
-      children:
-      - children:
-        - attributes:
-            value: DIGITAL
-          type: User
-        type: Values
-      type: String
     BSP_PIN_1_MODE:
       attributes:
         id: BSP_PIN_1_MODE
@@ -728,7 +648,7 @@ data:
       - children:
         - attributes:
             id: core
-            value: '6144'
+            value: '0'
           type: Dynamic
         type: Values
       type: Hex
@@ -739,7 +659,7 @@ data:
       - children:
         - attributes:
             id: core
-            value: '6144'
+            value: '0'
           type: Dynamic
         type: Values
       type: Hex
@@ -1169,6 +1089,89 @@ data:
           type: User
         type: Values
       type: Boolean
+    SYS_PORT_B_ANSEL:
+      attributes:
+        id: SYS_PORT_B_ANSEL
+      children:
+      - children:
+        - attributes:
+            id: core
+            value: '128'
+          type: Dynamic
+        type: Values
+      type: Hex
+    BSP_PIN_46_MODE:
+      attributes:
+        id: BSP_PIN_46_MODE
+      children:
+      - children:
+        - attributes:
+            value: DIGITAL
+          type: User
+        type: Values
+      type: String
+    BSP_PIN_46_FUNCTION_TYPE:
+      attributes:
+        id: BSP_PIN_46_FUNCTION_TYPE
+      children:
+      - children:
+        - attributes:
+            value: GPIO
+          type: User
+        type: Values
+      type: String
+    BSP_PIN_46_FUNCTION_NAME:
+      attributes:
+        id: BSP_PIN_46_FUNCTION_NAME
+      children:
+      - children:
+        - attributes:
+            value: GREEN_LED
+          type: User
+        type: Values
+      type: String
+    SYS_PORT_B_TRIS:
+      attributes:
+        id: SYS_PORT_B_TRIS
+      children:
+      - children:
+        - attributes:
+            id: core
+            value: '128'
+          type: Dynamic
+        type: Values
+      type: Hex
+    BSP_PIN_46_DIR:
+      attributes:
+        id: BSP_PIN_46_DIR
+      children:
+      - children:
+        - attributes:
+            value: Out
+          type: User
+        type: Values
+      type: String
+    SYS_PORT_B_LAT:
+      attributes:
+        id: SYS_PORT_B_LAT
+      children:
+      - children:
+        - attributes:
+            id: core
+            value: '0'
+          type: Dynamic
+        type: Values
+      type: Hex
+    BSP_PIN_46_LAT:
+      attributes:
+        id: BSP_PIN_46_LAT
+      children:
+      - children:
+        - attributes:
+            value: ''
+          type: User
+        type: Values
+      type: String
   userData:
     children:
     - attributes:

@@ -1,21 +1,15 @@
 #ifndef DIAGNOSTICS_H
 #define	DIAGNOSTICS_H
 
-#ifdef	__cplusplus
-extern "C" {
-#endif
-
 #include "definitions.h"
-    
-void fill_diag_data(int, float fd_Vdc, float fd_Idc, float fd_rpm, float fd_Id, float fd_Tesc, float fd_Tmot);
-void send_diag_data(void);
-void fill_TU_data1(float, float, float, float, float, float);
-void fill_TU_data2(float, float, float, float, float, float);
-void C0_send_TU_data_CAN(void);
 
-
-#ifdef	__cplusplus
-}
-#endif
+void Fill_Diag_Data(int dataState, float fdVdc, float fdIdc,
+        float fdRpm, float fdId, float fdTesc, float fdTmot);
+void Send_Diag_Data(void);
+void Fill_TU_Data1(float V0, float V1, float V2,
+        float V3, float V4, float V5);
+void Fill_TU_Data2(float V6, float V7, float V8,
+        float V9, float V10, float V11);
+void C0_Send_TU_Data_CAN(void);
 
 #endif

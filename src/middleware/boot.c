@@ -67,7 +67,7 @@ void Boot_Init(void) {
         while ((ctr < BOOT_STAY_WINDOW_COUNT) &&
                 !Boot_Stay_In_Boot_Requested()) {
             ctr++;
-            CANbus_read();
+            CANbus_Read();
         }
 
         if (!Boot_Stay_In_Boot_Requested() &&
@@ -140,7 +140,7 @@ void Boot_PIC_ID_Handler(void) {
             txBuf[6] = (uint8_t) (picid >> 8);
             txBuf[7] = (uint8_t) (picid);
 
-            CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+            CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
             break;
 
         default:
@@ -205,7 +205,7 @@ void Boot_Metadata_Handler(void) {
                 }
             }
 
-            CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+            CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
             break;
 
         case BOOT_CAN_CMD_3_OPERATION_WRITE:
@@ -305,7 +305,7 @@ metadata_write_reply:
                     BOOT_CAN_CMD_3_OPERATION_WRITE) |
                     BOOT_CAN_CMD_3_SET_STATUS(writeStatus));
 
-            CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+            CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
             break;
 
         default:
@@ -348,7 +348,7 @@ void Boot_Status_Handler(void) {
                 txBuf[1] = BOOT_CAN_CMD_1_STATUS_UNKNOWN;
             }
 
-            CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+            CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
             break;
 
         default:
@@ -398,7 +398,7 @@ void Boot_App_Size_Handler(void) {
                         (BOOT_CAN_CMD_3_STATUS_FAIL);
             }
 
-            CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+            CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
             break;
 
             /*------------------------- WRITE -------------------------*/
@@ -430,7 +430,7 @@ void Boot_App_Size_Handler(void) {
                         (BOOT_CAN_CMD_3_STATUS_FAIL);
             }
 
-            CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+            CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
             break;
 
         default:
@@ -489,7 +489,7 @@ void Boot_Jump_Handler(void) {
                     (addr <= BOOTLOADER_END_ADDRESS)) {
                 txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS
                         (BOOT_CAN_CMD_3_STATUS_SUCCESS);
-                CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+                CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
                 break;
             }
 
@@ -516,7 +516,7 @@ void Boot_Jump_Handler(void) {
             } else {
                 txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS
                         (BOOT_CAN_CMD_3_STATUS_FAIL);
-                CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+                CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
             }
             break;
 
@@ -526,7 +526,7 @@ void Boot_Jump_Handler(void) {
                     (addr <= APPLICATION_END_ADDRESS)) {
                 txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS
                         (BOOT_CAN_CMD_3_STATUS_SUCCESS);
-                CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+                CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
                 break;
             }
 
@@ -545,7 +545,7 @@ void Boot_Jump_Handler(void) {
                 if (!firmwareImageReady) {
                     txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS
                             (BOOT_CAN_CMD_3_STATUS_FAIL);
-                    CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+                    CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
                     break;
                 }
             }
@@ -555,7 +555,7 @@ void Boot_Jump_Handler(void) {
             } else {
                 txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS
                         (BOOT_CAN_CMD_3_STATUS_FAIL);
-                CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+                CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
             }
             break;
 
@@ -595,7 +595,7 @@ void Boot_App_Erase_Handler(void) {
             if (!NVM_PageErase(address)) {
                 txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS
                         (BOOT_CAN_CMD_3_STATUS_FAIL);
-                CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+                CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
                 return;
             }
 
@@ -605,7 +605,7 @@ void Boot_App_Erase_Handler(void) {
             if (NVM_ErrorGet() != NVM_ERROR_NONE) {
                 txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS
                         (BOOT_CAN_CMD_3_STATUS_FAIL);
-                CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+                CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
                 return;
             }
         }
@@ -615,7 +615,7 @@ void Boot_App_Erase_Handler(void) {
 
     /* Erase successful */
     txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS(BOOT_CAN_CMD_3_STATUS_SUCCESS);
-    CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+    CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
 }
 
 /* PIC32MK program-flash row programming (NVM_FLASH_ROWSIZE is bytes). */
@@ -683,7 +683,7 @@ void Boot_App_Chunk_Ack(uint8_t chunkIndex, uint8_t operation,
     txBuf[3] = (uint8_t) (
             BOOT_CAN_CMD_3_SET_OPERATION(operation) |
             BOOT_CAN_CMD_3_SET_STATUS(status));
-    CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+    CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
 }
 
 void Boot_App_Chunk_Handler(void) {
@@ -734,7 +734,7 @@ void Boot_App_Chunk_Handler(void) {
             BOOT_CAN_CMD_3_STATUS_SUCCESS);
 }
 
-uint32_t Boot_APP_CRC32_Software(const volatile uint8_t *data,
+uint32_t Boot_App_CRC32_Software(const volatile uint8_t *data,
         uint32_t length) {
     uint32_t crc = 0xFFFFFFFFU;
     uint8_t bit;
@@ -750,7 +750,7 @@ uint32_t Boot_APP_CRC32_Software(const volatile uint8_t *data,
     return crc ^ 0xFFFFFFFFU;
 }
 
-void Boot_APP_CRC_Handler(void) {
+void Boot_App_CRC_Handler(void) {
     uint8_t txBuf[8] = {0U};
     uint8_t operation;
     uint32_t flashCrc;
@@ -784,7 +784,7 @@ void Boot_APP_CRC_Handler(void) {
             if (firmwareUpdateActive && firmwareUpdateFailed) {
                 txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS
                         (BOOT_CAN_CMD_3_STATUS_FAIL);
-                CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+                CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
                 break;
             }
 
@@ -792,7 +792,7 @@ void Boot_APP_CRC_Handler(void) {
             if (firmwareUpdateActive && (flashBufferIndex != 0U)) {
                 txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS
                         (BOOT_CAN_CMD_3_STATUS_FAIL);
-                CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+                CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
                 break;
             }
 
@@ -801,11 +801,11 @@ void Boot_APP_CRC_Handler(void) {
                     APPLICATION_START_ADDRESS + 1U))) {
                 txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS
                         (BOOT_CAN_CMD_3_STATUS_FAIL);
-                CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+                CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
                 break;
             }
 
-            flashCrc = Boot_APP_CRC32_Software(
+            flashCrc = Boot_App_CRC32_Software(
                     (const volatile uint8_t *)APPLICATION_START_ADDRESS,
                     crcLength);
 
@@ -818,7 +818,7 @@ void Boot_APP_CRC_Handler(void) {
             txBuf[6] = (uint8_t) (flashCrc >> 8);
             txBuf[7] = (uint8_t) flashCrc;
 
-            CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+            CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
             break;
 
         default:
@@ -837,20 +837,20 @@ void Boot_Stay_In_Boot_Handler(void) {
     txBuf[1] = 0x00U;
     txBuf[2] = 0x00U;
     txBuf[3] = BOOT_CAN_CMD_3_SET_STATUS(BOOT_CAN_CMD_3_STATUS_SUCCESS);
-    CANbus_write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
+    CANbus_Write(BOOT_CAN_ID_CLIENT, txBuf, sizeof (txBuf));
 }
 
 bool Boot_Stay_In_Boot_Requested(void) {
     return bootStayRequested;
 }
 
-void Run_Boot_Handler(uint32_t ID, uint8_t *rxBuffer) {
-    __builtin_memcpy(canRxBuffer, rxBuffer, sizeof (canRxBuffer));
+void Run_Boot_Handler(uint32_t id, uint8_t *rxBuf) {
+    __builtin_memcpy(canRxBuffer, rxBuf, sizeof (canRxBuffer));
 
-    switch (ID) {
+    switch (id) {
         case BOOT_CAN_ID_HOST:
         {
-            switch (rxBuffer[0]) {
+            switch (rxBuf[0]) {
                 case BOOT_CAN_CMD_0_PIC_ID:
                 {
                     Boot_PIC_ID_Handler();
@@ -895,7 +895,7 @@ void Run_Boot_Handler(uint32_t ID, uint8_t *rxBuffer) {
 
                 case BOOT_CAN_CMD_0_APP_CRC:
                 {
-                    Boot_APP_CRC_Handler();
+                    Boot_App_CRC_Handler();
                     break;
                 }
 

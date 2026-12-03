@@ -2,134 +2,136 @@
 #include "driver.h"
 #include "middleware.h"
 
-static int num_of_bytes = 0;
-static uint8_t* byte_adr;
+static int byteCount = 0;
+static uint8_t* byteAddr;
 
-void send_data_uart(uint8_t * string_adr, int data_size) {
-    byte_adr = string_adr;
-    num_of_bytes = data_size;
+void Send_Data_UART(uint8_t * stringAddr, int dataSize) {
+    byteAddr = stringAddr;
+    byteCount = dataSize;
 }
 
-void recieve_command_uart(void) {
-    static uint8_t recieved_byte;
-    static int command_byte_num = 0;
-    static int Utime = 0;
-    static uint8_t uart_command[20] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}; //20 is the maximum command size (20 required for tune command)
+void Recieve_Command_UART(void) {
+    static uint8_t rxByte;
+    static int cmdByteNum = 0;
+    static int uTime = 0;
+    //20 is the maximum command size (20 required for tune command)
+    static uint8_t uartCmd[20] = {0U};
 
-    if (command_byte_num == 0) memset(&uart_command[0], 0x00, 20); //clear the command array
+    //clear the command array
+    if (cmdByteNum == 0) memset(&uartCmd[0], 0x00, 20);
 
     if (U1STAbits.URXDA) {
         Nop();
-        recieved_byte = U1RXREG;
+        rxByte = U1RXREG;
         Nop();
 
-        if ((command_byte_num < 20) & (command_byte_num >= 0)) {
-            switch (command_byte_num) {
+        if ((cmdByteNum < 20) & (cmdByteNum >= 0)) {
+            switch (cmdByteNum) {
                 case 0: //byte0 decides command type
-                    switch (recieved_byte) {
-                        case 0xFF: //tuning command
-                            uart_command[0] = recieved_byte;
-                            command_byte_num = command_byte_num + 1;
+                    switch (rxByte) {
+                        case 0xFF: //Tuning Command
+                            uartCmd[0] = rxByte;
+                            cmdByteNum = cmdByteNum + 1;
                             break;
 
-                        case 0x10: //Statues Command
-                            uart_command[0] = recieved_byte;
-                            command_byte_num = command_byte_num + 1;
+                        case 0x10: //Software Reset Command
+                            uartCmd[0] = rxByte;
+                            cmdByteNum = cmdByteNum + 1;
                             break;
 
                         case 0x20: //PICID Command
-                            uart_command[0] = recieved_byte;
-                            command_byte_num = command_byte_num + 1;
+                            uartCmd[0] = rxByte;
+                            cmdByteNum = cmdByteNum + 1;
                             break;
 
-                        case 0x30: //CODEID Command
-                            uart_command[0] = recieved_byte;
-                            command_byte_num = command_byte_num + 1;
+                        case 0x30: //Metadata Command
+                            uartCmd[0] = rxByte;
+                            cmdByteNum = cmdByteNum + 1;
                             break;
 
-                        case 0x80: //diagnostic command
-                            uart_command[0] = recieved_byte;
-                            command_byte_num = command_byte_num + 1;
+                        case 0x80: //Diagnostic Command
+                            uartCmd[0] = rxByte;
+                            cmdByteNum = cmdByteNum + 1;
                             break;
 
                         default:
-                            command_byte_num = 0; //unrecognized command, clear the byte and await next command
+                            //Unrecognized Command
+                            cmdByteNum = 0;
                             break;
                     }
                     break;
 
                 case 2:
-                    uart_command[command_byte_num] = recieved_byte;
-                    command_byte_num = command_byte_num + 1;
+                    uartCmd[cmdByteNum] = rxByte;
+                    cmdByteNum = cmdByteNum + 1;
 
                     Nop();
-                    if (uart_command[0] == 0x10) {
-                        if (uart_command[2] == 0x1F) {
-                            //                            device_state_send();
+                    if (uartCmd[0] == 0x10) {
+                        if (uartCmd[2] == 0x1F) {
+                            UART_Tuner_Software_Reset();
                             Nop();
                             Nop();
                         }
-                        command_byte_num = 0; //await next command
-                    } else if (uart_command[0] == 0x20) {
-                        if (uart_command[2] == 0x2F) {
-                            // DEVSN_send();
+                        cmdByteNum = 0; //await next command
+                    } else if (uartCmd[0] == 0x20) {
+                        if (uartCmd[2] == 0x2F) {
                             UART_Tuner_Send_PIC_ID();
                             Nop();
                             Nop();
                         }
-                        command_byte_num = 0; //await next command
-                    } else if (uart_command[0] == 0x30) {
-                        if (uart_command[2] == 0x3F) {
-                            //                            CODESN_send();
+                        cmdByteNum = 0; //await next command
+                    } else if (uartCmd[0] == 0x30) {
+                        if (uartCmd[2] == 0x3F) {
+                            UART_Tuner_Send_Metadata();
                             Nop();
                             Nop();
                         }
-                        command_byte_num = 0; //await next command
-                    } else if (uart_command[0] == 0x80) {
-                        if (uart_command[2] == 0x8F) {
-                            send_diag_data();
+                        cmdByteNum = 0; //await next command
+                    } else if (uartCmd[0] == 0x80) {
+                        if (uartCmd[2] == 0x8F) {
+                            Send_Diag_Data();
                             Nop();
                             Nop();
                         }
-                        command_byte_num = 0; //await next command
+                        cmdByteNum = 0; //await next command
                     }
 
                     break;
 
                 case 19: //byte 19 received = complete tuning command received
-                    uart_command[command_byte_num] = recieved_byte;
-                    UART_Tuner_Command(&uart_command[0]); //call tuning module     
-                    command_byte_num = 0; //await next command
+                    uartCmd[cmdByteNum] = rxByte;
+                    UART_Tuner_Command(&uartCmd[0]); //call tuning module     
+                    cmdByteNum = 0; //await next command
 
                     break;
 
                 default: //keep on adding bytes to command
-                    uart_command[command_byte_num] = recieved_byte;
-                    command_byte_num = command_byte_num + 1;
+                    uartCmd[cmdByteNum] = rxByte;
+                    cmdByteNum = cmdByteNum + 1;
                     break;
             }
-        } else command_byte_num = 0;
+        } else cmdByteNum = 0;
     }
 
-    if (command_byte_num > 0) {
-        Utime++;
-        if (Utime > 400) //timeout for any command must send all command bytes within this time
-        {
-            if (command_byte_num >= 2) {
-                UART_Tuner_Command(&uart_command[0]);
+    if (cmdByteNum > 0) {
+        uTime++;
+        //timeout for any command must send all command bytes within this time
+        if (uTime > 400) {
+            if (cmdByteNum >= 2) {
+                UART_Tuner_Command(&uartCmd[0]);
             }
-            command_byte_num = 0;
-            Utime = 0;
+            cmdByteNum = 0;
+            uTime = 0;
         }
-    } else Utime = 0;
+    } else uTime = 0;
 }
 
-void send_byte_uart(void) {
-    if (num_of_bytes > 0) {
+void Send_Byte_UART(void) {
+    if (byteCount > 0) {
         if (!(U1STA & _U1STA_UTXBF_MASK)) {
-            U1TXREG = *byte_adr;
-            byte_adr = byte_adr + 1;
-            num_of_bytes = num_of_bytes - 1;
+            U1TXREG = *byteAddr;
+            byteAddr = byteAddr + 1;
+            byteCount = byteCount - 1;
         }
     }
 }

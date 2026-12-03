@@ -15,23 +15,4 @@
 #include "driver/driver_uart.h"
 #include "driver/flash_eeprom.h"
 
-// DOM-IGNORE-BEGIN
-#ifdef __cplusplus  // Provide C++ Compatibility
-
-extern "C" {
-
 #endif
-// DOM-IGNORE-END
-
-    
-//DOM-IGNORE-BEGIN
-#ifdef __cplusplus
-}
-#endif
-//DOM-IGNORE-END
-
-#endif /* DRIVER_H */
-/*******************************************************************************
- End of File
-*/
-

@@ -2,7 +2,7 @@
 #define _BOOT_H
 
 #include "definitions.h"  
-    
+
 /* =====================================================
  * PIC32MK1024MCM064 FLASH MEMORY MAP
  *
@@ -21,8 +21,8 @@
 //#define EEPROM_END_ADDRESS              (0x9D0FFFFFUL)
 //
 //#define APPLICATION_JUMP_ADDRESS        (0xBD000000UL)
-        
-    
+
+
 /* =====================================================
  * PIC32MK0512MCM064 FLASH MEMORY MAP
  *
@@ -41,8 +41,8 @@
 #define EEPROM_END_ADDRESS              (0x9D07FFFFUL)
 
 #define APPLICATION_JUMP_ADDRESS        (0xBD000000UL)
-    
-    
+
+
 /* =====================================================
  * CAN_ID
  * ===================================================== */
@@ -124,11 +124,10 @@ bool App_Firmware_Write_Flash(void);
 void Boot_App_Chunk_Ack(uint8_t chunkIndex, uint8_t operation, uint8_t status);
 uint8_t Next_Chunk_Index(uint8_t chunkIndex);
 void Boot_App_Chunk_Handler(void);
-uint32_t Boot_APP_CRC32_Software(const volatile uint8_t *data, uint32_t length);
-void Boot_APP_CRC_Handler(void);
+uint32_t Boot_App_CRC32_Software(const volatile uint8_t *data, uint32_t length);
+void Boot_App_CRC_Handler(void);
 void Boot_Stay_In_Boot_Handler(void);
 bool Boot_Stay_In_Boot_Requested(void);
 void Run_Boot_Handler(uint32_t id, uint8_t *rxBuffer);
-
 
 #endif

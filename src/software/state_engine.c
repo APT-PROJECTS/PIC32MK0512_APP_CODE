@@ -9,29 +9,26 @@
 static STATE_ENGINE_STATES currentState = STATE_INIT;
 
 //--------------------------------------------------
-// STATE MACHINE TASKS
+// STATE ENGINE TASKS
 //--------------------------------------------------
 
-void STATE_ENGINE_Tasks(void) {
+void State_Engine_Tasks(void) {
     static int ctr = 0, v2 = 0;
     static float v1 = 0.0;
 
     switch (currentState) {
         case STATE_INIT:
         {
-            FLASH_EEPROM_Init();
-            Metadata_Init();
-            Tuner_Init();
             currentState = STATE_RUN;
             break;
         }
 
         case STATE_RUN:
         {
-            recieve_command_uart();
-            send_byte_uart();
-            CANbus_read();
-            CAN_Send_Status();
+            Recieve_Command_UART();
+            Send_Byte_UART();
+            CANbus_Read();
+            CAN_Tuner_Send_Status();
 
             ctr++;
             if (ctr >= 10000) {

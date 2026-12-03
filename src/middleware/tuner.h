@@ -1,5 +1,5 @@
-#ifndef _TUNING_H
-#define _TUNING_H
+#ifndef _TUNER_H
+#define _TUNER_H
 
 #include "definitions.h"
 #include "driver.h"
@@ -11,7 +11,7 @@
 #define TUNER_CAN_ID_MCU                        0xE1U
 
 //--------------------------------------------------
-// CAN CMD 0
+// CAN CMD
 //--------------------------------------------------
 #define TUNER_CAN_CMD_0_STATUS                  0x01U
 
@@ -21,7 +21,7 @@
 #define TUNER_CAN_CMD_1_PIC_MAC_ID_3            0x03U
 #define TUNER_CAN_CMD_1_PIC_MAC_ID_4            0x04U
 #define TUNER_CAN_CMD_1_PIC_DEVICE_ID           0x05U
-    
+
 #define TUNER_CAN_CMD_0_METADATA                0x03U
 #define TUNER_CAN_CMD_1_METADATA_CHUNK_1        0x01U
 #define TUNER_CAN_CMD_1_METADATA_CHUNK_2        0x02U
@@ -51,17 +51,17 @@
 #define TUNER_CAN_CMD_3_OPERATION_WRITE         0b010
 #define TUNER_CAN_CMD_3_OPERATION_WRITE_FLASH   0b011 
 #define TUNER_CAN_CMD_3_OPERATION_ZERO_ANGLE    0b100
-    
+
 #define TUNER_CAN_CMD_3_STATUS_IDLE             0b00
 #define TUNER_CAN_CMD_3_STATUS_SUCCESS          0b01
 #define TUNER_CAN_CMD_3_STATUS_FAIL             0b10   
-    
+
 //--------------------------------------------------
 // MATRIX SIZE
 //--------------------------------------------------
 #define ROWS    16
 #define COLS    4
-    
+
 //==================================================
 // ROW 1
 //==================================================
@@ -241,7 +241,7 @@
 #define R_FF0F_02                    tunerReadMatrix[15][1]
 #define R_FF0F_03                    tunerReadMatrix[15][2]
 #define R_FF0F_04                    tunerReadMatrix[15][3]
-    
+
 //==================================================
 // EEPROM FIELD OFFSET
 //================================================== 
@@ -260,19 +260,19 @@ void Update_Config(void);
 /*=================UART TUNING==================*/
 void UART_Tuner_Send_PIC_ID(void);
 void UART_Tuner_Send_Metadata(void);
-void UART_Tuner_Write(void); 
-void UART_Tuner_Read(uint8_t); 
-void UART_Tuner_Command(uint8_t *); 
-void UART_Tuner_Send_Zero_Angle(float, float, float, int); 
+void UART_Tuner_Write(void);
+void UART_Tuner_Read(uint8_t);
+void UART_Tuner_Command(uint8_t *);
+void UART_Tuner_Send_Zero_Angle(float, float, float, int);
 void UART_Tuner_Software_Reset(void);
 
 /*=================CAN TUNING====================*/
 void CAN_Tuner_Send_PIC_ID(void);
 void CAN_Tuner_Send_Metadata(void);
 void CAN_Tuner_Read_Write(void);
-void CAN_Send_Status(void);
-void CAN_Tuner_Send_Zero_Angle(float theta, float theta0, float theta1, 
-    int CONFIG_SENSOR_DIRECTION_estimate);
+void CAN_Tuner_Send_Status(void);
+void CAN_Tuner_Send_Zero_Angle(float theta, float theta0, float theta1,
+        int CONFIG_SENSOR_DIRECTION_estimate);
 void CAN_Tuner_Software_Reset(void);
 void CAN_Tuner_Handler(uint32_t id, uint8_t *rxBuffer);
 
